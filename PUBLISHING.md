@@ -3,9 +3,11 @@
 Maintainer notes. A user installs with `pip install catethon`; this file is the
 part they never need to read.
 
-**Status: prepared, not yet uploaded.** The name `catethon` is unclaimed on PyPI
-(checked 2026-11-24) and the build is clean, but no PyPI credentials exist on
-the build machine — see "First upload" below.
+**Status: published.** <https://pypi.org/project/catethon/1.46.1/> went live on
+2026-12-01; `pip install catethon` works and a connect from that install
+completed against production. There is still no credential on the build
+machine — future releases should go through the GitHub Actions workflow below
+(Trusted Publishing, no token), or a one-off `twine upload` with a token.
 
 ## What is already true
 
@@ -44,7 +46,12 @@ upload — PyPI never lets a version be reused, even after a delete.
    unzip -l /Volumes/SADDISK/dist/catethon/*.whl | grep thecat-prod-rsa.pub
    ```
 
-4. Dry run against TestPyPI first, then the real index:
+4. Preferred: publish through the `publish` workflow. Push the tag and the
+   workflow builds, tests, checks the tag against `__version__`, and uploads
+   via OIDC — see "Trusted Publishing" below. It needs no token and no local
+   build.
+
+   Fallback, a manual upload from this machine:
 
    ```bash
    export TWINE_USERNAME=__token__ TWINE_PASSWORD=<testpypi-token>
@@ -66,18 +73,37 @@ upload — PyPI never lets a version be reused, even after a delete.
 
 5. Tag the commit: `git tag -a v1.46.1 -m "catethon 1.46.1"; git push origin v1.46.1`.
 
-## First upload: the credential step
+## Trusted Publishing (no token)
 
-There is no `.pypirc`, no stored token, and no keychain entry on this machine,
-so the first upload needs a human:
+`.github/workflows/publish.yml` uploads with OIDC: GitHub mints a short-lived
+token that PyPI accepts because the publisher is registered on the project.
+Nothing is stored, and a leaked workflow file cannot publish anywhere else.
 
-- create a PyPI account / API token and store it as
-  `~/.pypirc` (`[pypi]` `username = __token__`, `password = pypi-...`) or export
-  `TWINE_USERNAME=__token__ TWINE_PASSWORD=pypi-...`; and
-- for TestPyPI, the same under a `[testpypi]` section.
+One-time setup, by a human on PyPI:
 
-Do not put the token in the repository, in a manifest, or in a script — a PyPI
-token can publish under your name.
+- <https://pypi.org/manage/project/catethon/settings/publishing/> →
+  "Add a new publisher" with project `catethon`, owner `mrfelfel`, repository
+  `catethon`, workflow `publish.yml`, environment `pypi`.
+
+After that, `git tag -a v1.46.2 -m "catethon 1.46.2" && git push origin v1.46.2`
+publishes on its own. Re-running a job for a version that already exists fails
+on purpose (`skip-existing: false`): a silent skip looks exactly like a
+successful publish.
+
+## Manual upload: the credential
+
+If the workflow is unavailable, a manual upload needs a PyPI API token:
+
+- store it in `~/.pypirc` (`[pypi]` `username = __token__`,
+  `password = pypi-...`) or export
+  `TWINE_USERNAME=__token__ TWINE_PASSWORD=pypi-...` for the one command; and
+- treat the token as a password for the whole account, not for this project:
+  create a project-scoped token for `catethon` if your account allows it, and
+  revoke it when done.
+
+Never put a token in the repository, a workflow file, a manifest or a script.
+A token that has appeared in a chat, a log or a screenshot should be revoked and
+reissued, not reused.
 
 ## Why publish at all, given the git install works
 

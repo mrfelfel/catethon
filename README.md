@@ -37,8 +37,7 @@ If PyPI is unreachable, install straight from the repository instead:
 pip install "catethon @ git+https://github.com/mrfelfel/catethon.git@catethon/main"
 ```
 
-Which channel is live is in [`PUBLISHING.md`](https://github.com/mrfelfel/catethon/blob/catethon/main/PUBLISHING.md); it also records
-what a release needs, so the two do not drift apart.
+Release procedure is in [`PUBLISHING.md`](https://github.com/mrfelfel/catethon/blob/catethon/main/PUBLISHING.md).
 
 ## Connect to Cat Messenger
 

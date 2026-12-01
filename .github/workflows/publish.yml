@@ -1,0 +1,89 @@
+name: publish
+
+# Publishes catethon to PyPI with Trusted Publishing: GitHub mints a short-lived
+# OIDC token for this workflow, and PyPI accepts it because the publisher was
+# registered on the project. No API token is stored anywhere.
+#
+# One-time setup, done by a human on PyPI (cannot be scripted):
+#   https://pypi.org/manage/account/publishing/  ->  "Add a new pending publisher"
+#     PyPI project name : catethon
+#     Owner             : mrfelfel
+#     Repository        : catethon
+#     Workflow name     : publish.yml
+#     Environment       : pypi
+# Until that exists, the publish job fails with "invalid-publisher" and nothing
+# is uploaded.
+
+on:
+  push:
+    tags: ['v*']
+  # Manual re-run from the Actions tab for a tag that already exists.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the tag matches __version__
+        # A tag that disagrees with the packaged version would publish
+        # something nobody can find by tag, and PyPI never lets a version be
+        # reused. Fail before building.
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(python -c "import re,pathlib;print(re.search(r\"__version__ = '(.*)'\", pathlib.Path('catethon/version.py').read_text()).group(1))")
+          echo "tag=$tag version=$version"
+          [ "$tag" = "$version" ] || { echo "::error::tag $tag != version $version"; exit 1; }
+
+      - name: Check the server key is committed
+        # catethon.cat.prepare() imports this file by path; a missing key is a
+        # package that installs and then cannot connect.
+        run: test -f catethon/cat/keys/thecat-prod-rsa.pub
+
+      - name: Test
+        run: |
+          # The published sdist carries no requirements.txt (upstream's build
+          # drops it), so install the package itself plus the test runner.
+          python -m pip install . pytest pytest-asyncio
+          python -m pytest tests/telethon/cat -q
+
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/catethon
+    permissions:
+      id-token: write   # the OIDC token PyPI trusts; nothing else
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Fail loudly instead of silently skipping if the version already
+          # exists -- a skipped publish looks the same as a successful one.
+          skip-existing: false

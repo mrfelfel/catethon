@@ -3,6 +3,10 @@
 # pytest-asyncio 0.23+ changed default event-loop handling; the upstream suite
 # was written against the older behaviour and three client tests already drift
 # on 1.46 source regardless. Pin so a rebase's green/red set is stable.
--r requirements.txt
+#
+# The runtime deps are listed here rather than via `-r requirements.txt`:
+# upstream's build drops that file, so the reference broke a fresh checkout.
+pyaes
+rsa
 pytest==8.3.5
 pytest-asyncio==0.24.0

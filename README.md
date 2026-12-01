@@ -14,7 +14,7 @@ defaults, so that connecting is one line instead of a runbook.
 - Import name: `catethon`
 - Distribution name: `catethon`
 - Version: `1.46.1` (Telethon 1.46.0 base, layer 233)
-- Licence: MIT (upstream's, unchanged — see [`NOTICE`](NOTICE))
+- Licence: MIT (upstream's, unchanged — see [`NOTICE`](https://github.com/mrfelfel/catethon/blob/catethon/main/NOTICE))
 - Cat Messenger: <https://catroom.ir> · source: <https://github.com/mrfelfel/catethon>
 
 ## Install
@@ -37,7 +37,7 @@ If PyPI is unreachable, install straight from the repository instead:
 pip install "catethon @ git+https://github.com/mrfelfel/catethon.git@catethon/main"
 ```
 
-Which channel is live is in [`PUBLISHING.md`](PUBLISHING.md); it also records
+Which channel is live is in [`PUBLISHING.md`](https://github.com/mrfelfel/catethon/blob/catethon/main/PUBLISHING.md); it also records
 what a release needs, so the two do not drift apart.
 
 ## Connect to Cat Messenger
@@ -82,7 +82,7 @@ a key.
 | server key | bundled, fingerprint-checked | — |
 
 The server's public key ships in
-[`catethon/cat/keys/thecat-prod-rsa.pub`](catethon/cat/keys/thecat-prod-rsa.pub)
+[`catethon/cat/keys/thecat-prod-rsa.pub`](https://github.com/mrfelfel/catethon/blob/catethon/main/catethon/cat/keys/thecat-prod-rsa.pub)
 and its SHA-256 is checked when it loads, so a corrupted checkout fails at
 import instead of as a handshake timeout. That is the same key the production
 server announces during key exchange (fingerprint `0x19a8af0a0c89b11a`).
@@ -152,12 +152,12 @@ Upstream docs: <https://docs.telethon.dev> · raw API reference:
 paths.
 
 Fork specifics — what changed, what was left alone, and how to rebase onto a
-new Telethon release — are in [`FORK.md`](FORK.md) and
-[`UPSTREAM_SYNC.md`](UPSTREAM_SYNC.md).
+new Telethon release — are in [`FORK.md`](https://github.com/mrfelfel/catethon/blob/catethon/main/FORK.md) and
+[`UPSTREAM_SYNC.md`](https://github.com/mrfelfel/catethon/blob/catethon/main/UPSTREAM_SYNC.md).
 
 ## Licence and provenance
 
 MIT, exactly as upstream. Telethon is Copyright (c) 2016-Present LonamiWebs;
-that notice is kept in [`LICENSE`](LICENSE) and the provenance statement is in
-[`NOTICE`](NOTICE). The fork changes the import package name and adds
+that notice is kept in [`LICENSE`](https://github.com/mrfelfel/catethon/blob/catethon/main/LICENSE) and the provenance statement is in
+[`NOTICE`](https://github.com/mrfelfel/catethon/blob/catethon/main/NOTICE). The fork changes the import package name and adds
 `catethon/cat/`; it does not relicense anything.

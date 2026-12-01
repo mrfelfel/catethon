@@ -37,18 +37,31 @@ upload — PyPI never lets a version be reused, even after a delete.
    export PIP_CACHE_DIR=/Volumes/SADDISK/pip-cache TMPDIR=/Volumes/SADDISK/tmp
    python -m venv /Volumes/SADDISK/build-venv
    /Volumes/SADDISK/build-venv/bin/pip install build twine
-   /Volumes/SADDISK/build-venv/bin/python -m build --outdir /Volumes/SADDISK/dist-catethon
-   /Volumes/SADDISK/build-venv/bin/python -m twine check /Volumes/SADDISK/dist-catethon/*
+   mkdir -p /Volumes/SADDISK/dist/catethon
+   /Volumes/SADDISK/build-venv/bin/python -m build --outdir /Volumes/SADDISK/dist/catethon
+   /Volumes/SADDISK/build-venv/bin/python -m twine check /Volumes/SADDISK/dist/catethon/*
    # prove the key file is really in the wheel:
-   unzip -l /Volumes/SADDISK/dist-catethon/*.whl | grep thecat-prod-rsa.pub
+   unzip -l /Volumes/SADDISK/dist/catethon/*.whl | grep thecat-prod-rsa.pub
    ```
 
 4. Dry run against TestPyPI first, then the real index:
 
    ```bash
-   twine upload --repository testpypi dist-catethon/*
-   pip install --index-url https://test.pypi.org/simple/ catethon   # smoke
-   twine upload dist-catethon/*
+   export TWINE_USERNAME=__token__ TWINE_PASSWORD=<testpypi-token>
+   /Volumes/SADDISK/build-venv/bin/python -m twine upload \
+       --repository testpypi /Volumes/SADDISK/dist/catethon/*
+
+   # Smoke-test from TestPyPI. TestPyPI does not carry pyaes/rsa, so the
+   # dependency install must use the real index:
+   python -m pip install --index-url https://test.pypi.org/simple/ \
+       --extra-index-url https://pypi.org/simple/ catethon
+   python -c "import catethon; from catethon.cat import prepare; \
+              print(catethon.__version__, prepare().host)"
+
+   # then the real index
+   export TWINE_USERNAME=__token__ TWINE_PASSWORD=<pypi-token>
+   /Volumes/SADDISK/build-venv/bin/python -m twine upload \
+       /Volumes/SADDISK/dist/catethon/*
    ```
 
 5. Tag the commit: `git tag -a v1.46.1 -m "catethon 1.46.1"; git push origin v1.46.1`.
